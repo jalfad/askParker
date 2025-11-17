@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta charset = "UTF-8">
+        <title>Multiligual Chatbot</title>
+        <style>
+            body { font-family: Arial; padding: 20px;}
+            #chatbox {border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll;}
+            .message {margin: 5px 0;}
+            .user {color: blue;}
+            .bot {color: green;}
+        </style>
+    </head>
+    <body>
+        <h1>Multiligual Chatbot</h1>
+        <div id="chatbox"></div>
+        <input type="text" id="message" placeholder="Type your message" style="width: 80%;" >
+        <button onclick="sendMessage()">Send</button>
+        <script>
+            async function sendMessage() {
+                const input = document.getElementById("message");
+                const message = input.value;
+                if (!message) return;
+
+                const chatbox = document.getElementById("chatbox");
+                chatbox.innerHTML += `<div class="message user"><b>You:</b> ${message}</div>`;
+                input.value = "";
+                chatbox.scrollTop = chatbox.scrollHeight;
+
+               try {
+                    const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: message })
+                     });
+
+                    const data = await response.json();
+                    chatbox.innerHTML += `<div class="message bot"><b>Bot:</b> ${data.response}</div>`;
+                    chatbox.scrollTop = chatbox.scrollHeight;
+
+                    } catch (err) {
+                        chatbox.innerHTML += `<div class="message bot"><b>Bot:</b> Error connecting to server.</div>`;
+                        console.error(err);
+                    }
+
+            }
+        </script>
+    </body>
+</html>
